@@ -1,3 +1,4 @@
+import { createOfflineResponse, SITE_OFFLINE } from '@/lib/site-status/offline'
 import { updateSession } from '@/lib/supabase/middleware'
 import type { NextRequest } from 'next/server'
 import { NextResponse } from 'next/server'
@@ -40,6 +41,8 @@ const ATTEMPT_COOKIE = '_gw_attempt'
 const ATTEMPTS_BEFORE_RELEASE = 2
 
 export async function proxy(request: NextRequest) {
+  if (SITE_OFFLINE) return createOfflineResponse(request.nextUrl.pathname)
+
   if (
     process.env.LOGIN_MAINTENANCE_LOCK === 'true' &&
     isLoginRequest(request.nextUrl.pathname, request.method)
